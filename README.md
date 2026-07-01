@@ -6,6 +6,13 @@ hareket ettiren, arka planda (tray) calisan masaustu uygulamasi.
 Gercek dunyada bir alan (or. bir park) secersiniz; bu alan ekrana eslenir.
 Alan icinde fiziksel olarak yururken imlec ekranda ayni oranda hareket eder.
 
+## Gereksinimler
+
+- **Windows 10/11**
+- **Node.js 18+** (gelistirme icin)
+- **Arduino Leonardo** (veya ATmega32u4 tabanli bir kart) + GPS modulu
+- Firmware icin **Arduino IDE** ve **TinyGPSPlus** kutuphanesi
+
 ## Teknoloji
 
 - **Electron** — arka plan penceresi + tray + global kisayol
@@ -53,6 +60,10 @@ Iki fiziksel butonla gercek sol/sag tik yapilabilir.
 |---|---|---|
 | Sol tik | D3 | GND |
 | Sag tik | D2 | GND |
+
+> GPS modulu Leonardo'nun donanim UART'ini (`Serial1`, D0/D1) kullanir; bu yuzden
+> butonlar D2/D3'e baglanir. Farkli pin istersen firmware'de `LEFT_BTN_PIN` /
+> `RIGHT_BTN_PIN` degistir.
 
 Firmware butona basma/birakmayi debounce'layip **kendiliginden** tek satir JSON
 yayınlar (komut beklemez):
