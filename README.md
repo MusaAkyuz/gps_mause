@@ -33,7 +33,10 @@ npm run dev     # DevTools acik gelistirme modu
 3. Haritada yesil **alan dikdortgenini** surukleyerek kullanmak istedigin
    gercek alanin (park vb.) uzerine konumlandir. **Alan genisligi** kaydiriciyla
    boyutlandir — yukseklik ekranin en-boy oranindan otomatik hesaplanir.
-   `⌖` dugmesi dikdortgeni anlik konumuna ortalar.
+   **Aci** kaydiricisiyla alani dondurerek gercek alanin yonelimine oturt
+   (park kuzey-guney hizali olmak zorunda degil). Sari kesikli cizgi
+   **ekranin ustunun** hangi yone baktigini gosterir. `⌖` dugmesi dikdortgeni
+   anlik konumuna ortalar.
 4. **Baslat**'a bas (veya kisayol). Artik alan icindeki fiziksel konumun
    ekrandaki imlece eslenir.
 

@@ -157,10 +157,22 @@ function setRunning(next) {
   return state.running;
 }
 
-// GPS konumunu alan sinirlarina gore 0..1 ekran kesrine cevir (clamp'li).
+// GPS konumunu (dondurulmus) alan icinde 0..1 ekran kesrine cevir (clamp'li).
+// Nokta, alanin kendi eksenlerine (right = ekran +X, up = ekran ustu) yansitilir.
 function gpsToFraction(gps, area) {
-  const fx = (gps.lng - area.lngMin) / (area.lngMax - area.lngMin);
-  const fy = (area.latMax - gps.lat) / (area.latMax - area.latMin); // y ters
+  const K = 111320; // metre / derece enlem
+  const cosLat = Math.cos((area.center.lat * Math.PI) / 180);
+  // Merkeze gore dogu/kuzey metre ofseti
+  const east = (gps.lng - area.center.lng) * K * cosLat;
+  const north = (gps.lat - area.center.lat) * K;
+  // Alan eksenleri (angleDeg saat yonu): right=(cosθ,-sinθ), up=(sinθ,cosθ)
+  const th = ((area.angleDeg || 0) * Math.PI) / 180;
+  const s = Math.sin(th);
+  const c = Math.cos(th);
+  const a = east * c + north * -s; // right ekseni boyunca (genislik)
+  const b = east * s + north * c; // up ekseni boyunca (yukseklik)
+  const fx = 0.5 + a / area.widthM;
+  const fy = 0.5 - b / area.heightM; // up pozitif = ekran ustu
   return {
     fx: Math.max(0, Math.min(1, fx)),
     fy: Math.max(0, Math.min(1, fy)),
