@@ -1,0 +1,18 @@
+{
+  "name": "gps-mouse",
+  "version": "0.1.0",
+  "description": "GPS'e gore fareyi hareket ettiren arka plan uygulamasi (Arduino Leonardo + GPS)",
+  "main": "src/main/main.js",
+  "author": "Musa Akyuz",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "dependencies": {
+    "serialport": "^12.0.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GPS Mouse</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot" id="statusDot"></span>
+          <strong>GPS Mouse</strong>
+        </div>
+        <div class="topbar-status" id="topStatus">Beklemede</div>
+      </header>
+
+      <main class="content">
+        <!-- Sol panel: cihaz + kontrol -->
+        <aside class="sidebar">
+          <section class="card">
+            <h2>Cihaz</h2>
+            <div class="row">
+              <select id="deviceSelect">
+                <option value="">Cihaz araniyor...</option>
+              </select>
+              <button id="rescanBtn" class="btn btn-ghost" title="Yeniden tara">↻</button>
+            </div>
+            <div class="device-info" id="deviceInfo">Bagli cihaz yok.</div>
+          </section>
+
+          <section class="card">
+            <h2>Konum</h2>
+            <div class="gps-grid" id="gpsInfo">
+              <div><span>Enlem</span><b id="gpsLat">—</b></div>
+              <div><span>Boylam</span><b id="gpsLng">—</b></div>
+              <div><span>Uydu</span><b id="gpsSat">—</b></div>
+              <div><span>Hiz</span><b id="gpsSpeed">—</b></div>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>Spor Modu</h2>
+            <button id="toggleBtn" class="btn btn-primary btn-block">Baslat</button>
+            <p class="hint">Kisayol: <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>S</kbd> baslat/durdur</p>
+          </section>
+        </aside>
+
+        <!-- Sag panel: harita -->
+        <section class="map-panel">
+          <div class="map-toolbar">
+            <span>Kullanim alanini haritada sec (dikdortgeni tasi/boyutlandir)</span>
+          </div>
+          <div id="map" class="map-placeholder">
+            <span>Harita bir sonraki adimda yuklenecek.</span>
+          </div>
+        </section>
+      </main>
+
+      <footer class="statusbar" id="statusBar">Hazir.</footer>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
