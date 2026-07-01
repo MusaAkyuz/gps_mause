@@ -51,8 +51,8 @@ Iki fiziksel butonla gercek sol/sag tik yapilabilir.
 
 | Buton | Pin | Diger bacak |
 |---|---|---|
-| Sol tik | D2 | GND |
-| Sag tik | D3 | GND |
+| Sol tik | D3 | GND |
+| Sag tik | D2 | GND |
 
 Firmware butona basma/birakmayi debounce'layip **kendiliginden** tek satir JSON
 yayınlar (komut beklemez):

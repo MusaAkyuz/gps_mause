@@ -10,8 +10,8 @@ const char* SERIAL_NO = "0001";
 
 // Fare butonlari (INPUT_PULLUP: butonun bir bacagi pine, digeri GND'ye).
 // Basili = pin LOW. Harici direnc gerekmez.
-const uint8_t LEFT_BTN_PIN  = 2;   // sol tik butonu
-const uint8_t RIGHT_BTN_PIN = 3;   // sag tik butonu
+const uint8_t LEFT_BTN_PIN  = 3;   // sol tik butonu (D3)
+const uint8_t RIGHT_BTN_PIN = 2;   // sag tik butonu (D2)
 const unsigned long DEBOUNCE_MS = 25;
 
 struct ButtonState
