@@ -7,9 +7,11 @@
   "license": "MIT",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --dev"
+    "dev": "electron . --dev",
+    "postinstall": "node scripts/vendor.js && node scripts/make-icon.js"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "serialport": "^12.0.0"
   },
   "devDependencies": {

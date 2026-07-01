@@ -1,6 +1,6 @@
 "use strict";
 
-const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage } = require("electron");
+const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, screen } = require("electron");
 const path = require("path");
 const { DeviceManager } = require("./serial");
 
@@ -24,6 +24,7 @@ const state = {
   selectedPort: null, // secili cihazin COM portu
   device: null, // secili cihaz bilgisi (WHOAREYOU? cevabi)
   lastGps: null, // son gecerli konum
+  area: null, // kullanim alani cografi sinirlari { latMin, latMax, lngMin, lngMax }
 };
 
 // Renderer'a guvenli gonderim (pencere kapali olabilir).
@@ -170,6 +171,22 @@ ipcMain.handle("devices:deselect", async () => {
   state.selectedPort = null;
   state.device = null;
   devices.startAutoScan();
+  return true;
+});
+
+// Birincil ekranin gercek piksel boyutu (cursor eslemesi ve en-boy orani icin).
+ipcMain.handle("app:getScreen", () => {
+  const d = screen.getPrimaryDisplay();
+  return {
+    width: d.size.width,
+    height: d.size.height,
+    scaleFactor: d.scaleFactor,
+  };
+});
+
+// Kullanim alani cografi sinirlarini kaydet (cursor eslemesinde kullanilacak).
+ipcMain.handle("area:set", (_e, area) => {
+  state.area = area;
   return true;
 });
 

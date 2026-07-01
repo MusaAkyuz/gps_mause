@@ -3,7 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data: https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' https://*.tile.openstreetmap.org https://tile.openstreetmap.org"
+    />
     <title>GPS Mouse</title>
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -50,17 +55,29 @@
         <!-- Sag panel: harita -->
         <section class="map-panel">
           <div class="map-toolbar">
-            <span>Kullanim alanini haritada sec (dikdortgeni tasi/boyutlandir)</span>
+            <div class="map-hint">
+              Kullanim alanini haritada sec — dikdortgeni <b>surukle</b> ile tasi.
+              Merkezinde <b>siz</b> varsiniz; alan ekrana eslenir.
+            </div>
+            <div class="map-controls">
+              <label>
+                Alan genisligi
+                <input type="range" id="areaWidth" min="10" max="500" step="5" value="80" />
+                <span id="areaWidthVal" class="mono">80 m</span>
+              </label>
+              <button id="centerBtn" class="btn btn-ghost" title="Konuma ortala">⌖</button>
+            </div>
           </div>
-          <div id="map" class="map-placeholder">
-            <span>Harita bir sonraki adimda yuklenecek.</span>
-          </div>
+          <div id="map"></div>
+          <div class="map-foot" id="areaInfo">Ekran: — · Alan: —</div>
         </section>
       </main>
 
       <footer class="statusbar" id="statusBar">Hazir.</footer>
     </div>
 
+    <script src="vendor/leaflet/leaflet.js"></script>
     <script src="renderer.js"></script>
+    <script src="map.js"></script>
   </body>
 </html>

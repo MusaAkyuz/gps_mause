@@ -20,6 +20,10 @@ contextBridge.exposeInMainWorld("api", {
   selectDevice: (path) => ipcRenderer.invoke("devices:select", path),
   deselectDevice: () => ipcRenderer.invoke("devices:deselect"),
 
+  // Ekran & alan
+  getScreen: () => ipcRenderer.invoke("app:getScreen"),
+  setArea: (area) => ipcRenderer.invoke("area:set", area),
+
   // Main -> renderer olaylari
   onStateChanged: (cb) => on("state:changed", cb),
   onDevicesList: (cb) => on("devices:list", cb),
