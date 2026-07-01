@@ -1,12 +1,24 @@
 "use strict";
 
-const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage, screen } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  ipcMain,
+  nativeImage,
+  screen,
+  globalShortcut,
+} = require("electron");
 const path = require("path");
 const { DeviceManager } = require("./serial");
+const { CursorController } = require("./cursor");
 
 const isDev = process.argv.includes("--dev");
+const TOGGLE_HOTKEY = "Control+Alt+S";
 
 const devices = new DeviceManager();
+const cursor = new CursorController();
 
 // Tek instance kilidi: uygulama zaten aciksa ikincisini engelle.
 const gotLock = app.requestSingleInstanceLock();
@@ -113,13 +125,46 @@ function createTray() {
   tray.on("double-click", showWindow);
 }
 
-// Spor modunu ac/kapat (ileride cursor kontrolu buraya baglanacak).
+// Spor modunu ac/kapat. Baslatma icin cihaz + alan gerekli.
 function setRunning(next) {
-  state.running = next;
-  refreshTray();
-  if (mainWindow) {
-    mainWindow.webContents.send("state:changed", { running: state.running });
+  if (next) {
+    // On kosullar
+    if (!state.selectedPort) {
+      send("log", "Once bir cihaz secin.");
+      return state.running;
+    }
+    if (!state.area) {
+      send("log", "Once haritada kullanim alanini ayarlayin.");
+      return state.running;
+    }
+    if (!cursor.available) {
+      send("log", "Cursor kontrolu yuklenemedi: " + (cursor.loadError || "?"));
+      return state.running;
+    }
+    // Ekran boyutunu al, gecmis yumusatmayi sifirla.
+    const d = screen.getPrimaryDisplay();
+    cursor.setScreen({
+      width: d.size.width,
+      height: d.size.height,
+      scaleFactor: d.scaleFactor,
+    });
+    cursor.reset();
   }
+
+  state.running = Boolean(next);
+  refreshTray();
+  send("state:changed", { running: state.running });
+  return state.running;
+}
+
+// GPS konumunu alan sinirlarina gore 0..1 ekran kesrine cevir (clamp'li).
+function gpsToFraction(gps, area) {
+  const fx = (gps.lng - area.lngMin) / (area.lngMax - area.lngMin);
+  const fy = (area.latMax - gps.lat) / (area.latMax - area.latMin); // y ters
+  return {
+    fx: Math.max(0, Math.min(1, fx)),
+    fy: Math.max(0, Math.min(1, fy)),
+  };
 }
 
 // ---- DeviceManager olaylarini renderer'a bagla ----
@@ -142,6 +187,11 @@ devices.on("disconnected", (path) => {
 devices.on("gps", (gps) => {
   if (gps.valid) state.lastGps = gps;
   send("gps:update", gps);
+  // Spor modu aktifse fareyi konuma tasi.
+  if (gps.valid && state.running && state.area) {
+    const { fx, fy } = gpsToFraction(gps, state.area);
+    cursor.moveToFraction(fx, fy);
+  }
 });
 
 // ---- IPC: renderer <-> main ----
@@ -196,6 +246,12 @@ app.whenReady().then(() => {
   createTray();
   showWindow(); // ilk aciliste ayar penceresini goster
   devices.startAutoScan(); // baglanan cihazlari otomatik ara
+
+  // Global kisayol: Ctrl+Alt+S ile spor modunu ac/kapat.
+  const ok = globalShortcut.register(TOGGLE_HOTKEY, () => {
+    setRunning(!state.running);
+  });
+  if (!ok) send("log", "Kisayol kaydedilemedi: " + TOGGLE_HOTKEY);
 });
 
 app.on("second-instance", showWindow);
@@ -207,6 +263,7 @@ app.on("window-all-closed", () => {
 
 app.on("before-quit", () => {
   isQuiting = true;
+  globalShortcut.unregisterAll();
   devices.dispose();
 });
 
