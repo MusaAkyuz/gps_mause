@@ -31,5 +31,6 @@ contextBridge.exposeInMainWorld("api", {
   onDeviceSelected: (cb) => on("device:selected", cb),
   onDeviceDisconnected: (cb) => on("device:disconnected", cb),
   onGps: (cb) => on("gps:update", cb),
+  onButton: (cb) => on("button:event", cb),
   onLog: (cb) => on("log", cb),
 });

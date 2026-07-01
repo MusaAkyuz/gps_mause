@@ -181,6 +181,28 @@ select {
   color: #fff;
 }
 
+.btn-indicators {
+  display: flex;
+  gap: 8px;
+}
+.bind {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 13px;
+  transition: background 0.05s, color 0.05s, border-color 0.05s;
+}
+.bind.down {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #06231a;
+  font-weight: 600;
+}
+
 .hint {
   margin: 10px 0 0;
   font-size: 12px;

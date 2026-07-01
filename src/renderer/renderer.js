@@ -14,6 +14,8 @@ const el = {
   gpsLng: document.getElementById("gpsLng"),
   gpsSat: document.getElementById("gpsSat"),
   gpsSpeed: document.getElementById("gpsSpeed"),
+  btnLeft: document.getElementById("btnLeft"),
+  btnRight: document.getElementById("btnRight"),
 };
 
 let devices = []; // bulunan cihazlar
@@ -143,6 +145,11 @@ async function init() {
   });
 
   window.api.onGps((gps) => showGps(gps));
+
+  window.api.onButton(({ button, down }) => {
+    const node = button === "right" ? el.btnRight : el.btnLeft;
+    if (node) node.classList.toggle("down", down);
+  });
 
   window.api.onLog((msg) => setStatus(msg));
 

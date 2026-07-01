@@ -170,6 +170,14 @@ class DeviceManager extends EventEmitter {
       });
 
       attachJsonReader(port, (obj) => {
+        // Kendiliginden gelen buton event'i (down/up).
+        if (obj.event === "button" && obj.button) {
+          this.emit("button", {
+            button: obj.button,
+            down: obj.state === "down",
+          });
+          return;
+        }
         if (obj.error) {
           this.emit("gps", { valid: false, error: obj.error });
         } else if (typeof obj.lat === "number" && typeof obj.lng === "number") {

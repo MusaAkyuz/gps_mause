@@ -151,6 +151,12 @@ function setRunning(next) {
     cursor.reset();
   }
 
+  // Durdururken basili kalmis butonlari birak (takili kalmasin).
+  if (!next && state.running) {
+    cursor.setButton("left", false);
+    cursor.setButton("right", false);
+  }
+
   state.running = Boolean(next);
   refreshTray();
   send("state:changed", { running: state.running });
@@ -204,6 +210,12 @@ devices.on("gps", (gps) => {
     const { fx, fy } = gpsToFraction(gps, state.area);
     cursor.moveToFraction(fx, fy);
   }
+});
+
+// Fiziksel buton event'i (down/up). Spor modunda gercek tiklama yap.
+devices.on("button", ({ button, down }) => {
+  send("button:event", { button, down });
+  if (state.running) cursor.setButton(button, down);
 });
 
 // ---- IPC: renderer <-> main ----

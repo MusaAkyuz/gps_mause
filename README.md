@@ -43,6 +43,30 @@ npm run dev     # DevTools acik gelistirme modu
 Pencereyi kapatmak uygulamayi kapatmaz; tray'e iner. Tray ikonuna tiklayarak
 Ayarlar penceresini acabilir, sag menuden Baslat/Durdur/Cikis yapabilirsin.
 
+## Fare butonlari (opsiyonel donanim)
+
+Iki fiziksel butonla gercek sol/sag tik yapilabilir.
+
+**Baglanti (harici direnc gerekmez, `INPUT_PULLUP`):**
+
+| Buton | Pin | Diger bacak |
+|---|---|---|
+| Sol tik | D2 | GND |
+| Sag tik | D3 | GND |
+
+Firmware butona basma/birakmayi debounce'layip **kendiliginden** tek satir JSON
+yayınlar (komut beklemez):
+
+```json
+{"event":"button","button":"left","state":"down"}
+{"event":"button","button":"left","state":"up"}
+```
+
+Uygulama bunlari yakalar ve **spor modu aktifken** gercek fare tiklamasina cevirir
+(down = bas, up = birak — boylece surukleme ve cift tik da calisir). Spor modu
+durdurulunca basili kalan buton otomatik birakilir. `BUTTONS` komutu anlik durumu
+dondurur.
+
 ## Kisayollar
 
 | Kisayol | Islev |

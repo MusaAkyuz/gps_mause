@@ -6,6 +6,7 @@
 
 let mouse = null;
 let Point = null;
+let Button = null;
 let available = false;
 let loadError = null;
 
@@ -13,11 +14,16 @@ try {
   const nut = require("@nut-tree-fork/nut-js");
   mouse = nut.mouse;
   Point = nut.Point;
+  Button = nut.Button;
   // Aninda konumlan (animasyon yok).
   if (mouse.config) mouse.config.mouseSpeed = 999999;
   available = true;
 } catch (e) {
   loadError = e.message;
+}
+
+function nutButton(name) {
+  return name === "right" ? Button.RIGHT : Button.LEFT;
 }
 
 class CursorController {
@@ -74,6 +80,17 @@ class CursorController {
       /* yoksay */
     } finally {
       this._busy = false;
+    }
+  }
+
+  // Fiziksel butonu fare butonuna cevir (down = bas, up = birak).
+  async setButton(name, down) {
+    if (!available) return;
+    try {
+      if (down) await mouse.pressButton(nutButton(name));
+      else await mouse.releaseButton(nutButton(name));
+    } catch (_e) {
+      /* yoksay */
     }
   }
 }
