@@ -2,8 +2,11 @@
 
 const { app, BrowserWindow, Tray, Menu, ipcMain, nativeImage } = require("electron");
 const path = require("path");
+const { DeviceManager } = require("./serial");
 
 const isDev = process.argv.includes("--dev");
+
+const devices = new DeviceManager();
 
 // Tek instance kilidi: uygulama zaten aciksa ikincisini engelle.
 const gotLock = app.requestSingleInstanceLock();
@@ -15,11 +18,20 @@ let mainWindow = null;
 let tray = null;
 let isQuiting = false;
 
-// Uygulama durumu (ileride serial/cursor modulleriyle dolacak).
+// Uygulama durumu (ileride cursor moduluyle dolacak).
 const state = {
   running: false, // spor modu aktif mi
   selectedPort: null, // secili cihazin COM portu
+  device: null, // secili cihaz bilgisi (WHOAREYOU? cevabi)
+  lastGps: null, // son gecerli konum
 };
+
+// Renderer'a guvenli gonderim (pencere kapali olabilir).
+function send(channel, data) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send(channel, data);
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -109,10 +121,34 @@ function setRunning(next) {
   }
 }
 
+// ---- DeviceManager olaylarini renderer'a bagla ----
+devices.on("devices", (list) => send("devices:list", list));
+devices.on("scanning", (on) => send("devices:scanning", on));
+devices.on("log", (msg) => send("log", msg));
+devices.on("selected", (path) => {
+  const dev = devices.devices.find((d) => d.path === path);
+  state.selectedPort = path;
+  state.device = dev ? dev.info : state.device;
+  send("device:selected", { path, info: state.device });
+});
+devices.on("disconnected", (path) => {
+  state.selectedPort = null;
+  state.device = null;
+  state.lastGps = null;
+  if (state.running) setRunning(false);
+  send("device:disconnected", { path });
+});
+devices.on("gps", (gps) => {
+  if (gps.valid) state.lastGps = gps;
+  send("gps:update", gps);
+});
+
 // ---- IPC: renderer <-> main ----
 ipcMain.handle("app:getState", () => ({
   running: state.running,
   selectedPort: state.selectedPort,
+  device: state.device,
+  lastGps: state.lastGps,
 }));
 
 ipcMain.handle("app:setRunning", (_e, next) => {
@@ -120,11 +156,29 @@ ipcMain.handle("app:setRunning", (_e, next) => {
   return state.running;
 });
 
+ipcMain.handle("devices:scan", async () => {
+  return devices.scanOnce();
+});
+
+ipcMain.handle("devices:select", async (_e, path) => {
+  await devices.select(path);
+  return state.selectedPort;
+});
+
+ipcMain.handle("devices:deselect", async () => {
+  await devices.deselect();
+  state.selectedPort = null;
+  state.device = null;
+  devices.startAutoScan();
+  return true;
+});
+
 // ---- Uygulama yasam dongusu ----
 app.whenReady().then(() => {
   createWindow();
   createTray();
   showWindow(); // ilk aciliste ayar penceresini goster
+  devices.startAutoScan(); // baglanan cihazlari otomatik ara
 });
 
 app.on("second-instance", showWindow);
@@ -136,6 +190,7 @@ app.on("window-all-closed", () => {
 
 app.on("before-quit", () => {
   isQuiting = true;
+  devices.dispose();
 });
 
 module.exports = { setRunning };
