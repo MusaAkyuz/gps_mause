@@ -3,5 +3,10 @@ dist/
 out/
 *.log
 .DS_Store
+Thumbs.db
 settings.json
 src/renderer/vendor/
+.env
+.env.*
+.vscode/
+.idea/
